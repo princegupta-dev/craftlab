@@ -29,6 +29,7 @@ export class LearningPathsService {
       .innerJoinAndSelect('challenge.phase', 'phase')
       .innerJoinAndSelect('phase.learningPathVersion', 'version')
       .innerJoinAndSelect('version.learningPath', 'path')
+      .leftJoinAndSelect('challenge.resources', 'resource')
       .where('path.slug = :pathSlug', { pathSlug })
       .andWhere('version.status = :status', { status: 'published' })
       .andWhere('challenge.slug = :challengeSlug', { challengeSlug })
@@ -45,6 +46,12 @@ export class LearningPathsService {
       description: challenge.description,
       status: challenge.status as ChallengeDetail['status'],
       phase: { number: challenge.phase.number, title: challenge.phase.title },
+      resources: (challenge.resources ?? []).sort((a, b) => a.position - b.position).map((resource) => ({
+        type: resource.type,
+        title: resource.title,
+        content: resource.content,
+        position: resource.position,
+      })),
     };
   }
 

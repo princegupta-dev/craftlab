@@ -22,6 +22,10 @@ curl http://localhost:3000/api/v1/health/ready
 curl http://localhost:3000/api/v1/learning-paths
 curl http://localhost:3000/api/v1/learning-paths/caseflow
 curl http://localhost:3000/api/v1/learning-paths/caseflow/challenges/challenge-001-domain-model
+curl -X POST http://localhost:3000/api/v1/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"learner@example.test","password":"correct horse battery staple"}'
+DATABASE_URL='postgresql://craftlab:craftlab_dev_password@localhost:5433/craftlab' pnpm test:integration
 pnpm typecheck
 pnpm build
 ```

@@ -6,9 +6,10 @@ import { LearningPath } from './learning-path.entity';
 import { LearningPathVersion } from './learning-path-version.entity';
 import { Phase } from './phase.entity';
 import { Challenge } from './challenge.entity';
+import { ChallengeResource } from './challenge-resource.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([LearningPath, LearningPathVersion, Phase, Challenge])],
+  imports: [TypeOrmModule.forFeature([LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource])],
   controllers: [LearningPathsController],
   providers: [LearningPathsService],
 })

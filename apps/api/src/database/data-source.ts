@@ -5,11 +5,21 @@ import { LearningPathVersion } from '../learning-paths/learning-path-version.ent
 import { Phase } from '../learning-paths/phase.entity';
 import { Challenge } from '../learning-paths/challenge.entity';
 import { CreateLearningContent1710000000000 } from './migrations/1710000000000-create-learning-content';
+import { CreateLearnerAccounts1710000001000 } from './migrations/1710000001000-create-learner-accounts';
+import { CreateChallengeResources1710000002000 } from './migrations/1710000002000-create-challenge-resources';
+import { ChallengeResource } from '../learning-paths/challenge-resource.entity';
+import { GithubRepository } from '../github/github-repository.entity';
+import { Submission } from '../github/submission.entity';
+import { User } from '../auth/user.entity';
+import { Session } from '../auth/session.entity';
+import { Enrollment } from '../progress/enrollment.entity';
+import { ChallengeProgress } from '../progress/challenge-progress.entity';
+import { CreateGithubSubmissions1710000003000 } from './migrations/1710000003000-create-github-submissions';
 
 export default new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
-  entities: [LearningPath, LearningPathVersion, Phase, Challenge],
-  migrations: [CreateLearningContent1710000000000],
+  entities: [LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource, User, Session, Enrollment, ChallengeProgress, GithubRepository, Submission],
+  migrations: [CreateLearningContent1710000000000, CreateLearnerAccounts1710000001000, CreateChallengeResources1710000002000, CreateGithubSubmissions1710000003000],
   synchronize: false,
 });

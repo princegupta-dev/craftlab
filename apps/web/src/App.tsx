@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, Code2, GitBranch, Layers3, ShieldCheck, TerminalSquare } from 'lucide-react';
 
 type Health = { status: string; service: string; timestamp: string };
 type LearningPath = { title: string; description: string; phaseCount: number };
 type Challenge = { slug: string; title: string; description: string; status: string; phase: { number: number; title: string } };
+type User = { id: string; email: string };
+type Progress = { enrollmentId: string; challenges: { slug: string; title: string; phase: number; status: string }[] };
+type Repository = { id: string; fullName: string; defaultBranch: string };
 
 const phases = [
   { number: '01', title: 'Requirements & architecture', detail: 'Turn a real problem into a domain model, schema and technical plan.', tags: ['Domain modelling', 'PostgreSQL', 'TypeScript'], status: 'Start here' },
@@ -16,8 +20,21 @@ export default function App() {
   const [health, setHealth] = useState<'checking' | 'online' | 'offline'>('checking');
   const [learningPath, setLearningPath] = useState<LearningPath | null>(null);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [repositories, setRepositories] = useState<Repository[]>([]);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('register');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [repoName, setRepoName] = useState('');
+  const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
+  const api = async <T,>(path: string, init?: RequestInit): Promise<T> => {
+    const response = await fetch(`${base}${path}`, { ...init, credentials: 'include', headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
+    if (!response.ok) throw new Error((await response.json()).message ?? 'Request failed');
+    return response.json() as Promise<T>;
+  };
   useEffect(() => {
-    const base = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000';
     fetch(`${base}/api/v1/health`).then((r) => r.ok ? r.json() as Promise<Health> : Promise.reject())
       .then(() => setHealth('online')).catch(() => setHealth('offline'));
     fetch(`${base}/api/v1/learning-paths/caseflow`)
@@ -28,13 +45,43 @@ export default function App() {
       .then((r) => r.ok ? r.json() as Promise<Challenge> : Promise.reject())
       .then(setChallenge)
       .catch(() => setChallenge(null));
+    api<{ user: User }>('/api/v1/auth/me').then((result) => setUser(result.user)).catch(() => setUser(null));
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    api<Progress>('/api/v1/learning-paths/caseflow/progress', { method: 'POST' }).then(setProgress).catch(() => setProgress(null));
+    api<Repository[]>('/api/v1/github/repositories').then(setRepositories).catch(() => setRepositories([]));
+  }, [user]);
+
+  async function submitAuth(event: FormEvent) {
+    event.preventDefault(); setAuthError('');
+    try {
+      const result = await api<{ user: User }>(`/api/v1/auth/${authMode}`, { method: 'POST', body: JSON.stringify({ email: authEmail, password: authPassword }) });
+      setUser(result.user); setAuthPassword('');
+    } catch (error) { setAuthError(error instanceof Error ? error.message : 'Unable to authenticate'); }
+  }
+
+  async function enroll() {
+    try { await api('/api/v1/learning-paths/caseflow/enroll', { method: 'POST' }); const next = await api<Progress>('/api/v1/learning-paths/caseflow/progress', { method: 'POST' }); setProgress(next); } catch (error) { setAuthError(error instanceof Error ? error.message : 'Unable to enroll'); }
+  }
+
+  async function startChallenge() {
+    await api('/api/v1/learning-paths/caseflow/challenges/challenge-001-domain-model/start', { method: 'POST' });
+    setProgress(await api<Progress>('/api/v1/learning-paths/caseflow/progress', { method: 'POST' }));
+  }
+
+  async function connectRepository(event: FormEvent) {
+    event.preventDefault();
+    const repository = await api<Repository>('/api/v1/github/repositories', { method: 'POST', body: JSON.stringify({ fullName: repoName }) });
+    setRepositories((current) => [repository, ...current]); setRepoName('');
+  }
 
   return <div className="app-shell">
     <header className="topbar">
       <a className="brand" href="#top"><span className="brand-mark"><Code2 size={19}/></span>craftlab<span className="brand-period">.</span></a>
       <nav><a href="#paths">Learning paths</a><a href="#method">How it works</a><a href="https://github.com" target="_blank" rel="noreferrer">GitHub <GitBranch size={14}/></a></nav>
-      <a className="top-cta" href="#paths">Explore paths <ArrowRight size={15}/></a>
+      <a className="top-cta" href={user ? '#dashboard' : '#account'}>{user ? 'Dashboard' : 'Start learning'} <ArrowRight size={15}/></a>
     </header>
 
     <main id="top">
@@ -59,6 +106,13 @@ export default function App() {
       </section>
 
       <section className="signal-row"><div><strong>01</strong><span>Real-world projects</span></div><div><strong>02</strong><span>Incremental challenges</span></div><div><strong>03</strong><span>GitHub-verified work</span></div><div className="api-signal"><span className={`status-dot ${health}`}/><span>API {health === 'online' ? 'connected' : health === 'offline' ? 'not connected' : 'checking'}</span></div></section>
+
+      <section className="account-section" id={user ? 'dashboard' : 'account'}>
+        {user ? <div className="dashboard-card">
+          <div className="dashboard-heading"><div><div className="eyebrow">LEARNER DASHBOARD</div><h2>Keep building, {user.email.split('@')[0]}.</h2><p>Your progress is stored by CraftLab and unlocked by backend state.</p></div><span className="path-pill">SIGNED IN</span></div>
+          {!progress ? <div className="empty-state"><h3>Start CaseFlow</h3><p>Enroll to create your learner progress record and unlock the first challenge.</p><button className="button button-primary" onClick={enroll}>Enroll in CaseFlow</button></div> : <div className="dashboard-grid"><div className="progress-panel"><div className="eyebrow">CASEFLOW PROGRESS</div>{progress.challenges.map((item) => <div className="progress-row" key={item.slug}><span className={`progress-status ${item.status}`}/><div><b>{item.title}</b><small>Phase {item.phase} · {item.status.replace('_', ' ')}</small></div>{item.status === 'available' && <button className="small-button" onClick={startChallenge}>Start</button>}</div>)}</div><div className="repo-panel"><div className="eyebrow">GITHUB REPOSITORY</div><p>Connect a repository to prepare commit-bound submissions.</p><form onSubmit={connectRepository}><input aria-label="GitHub repository" placeholder="owner/repository" value={repoName} onChange={(event) => setRepoName(event.target.value)} required/><button className="small-button" type="submit">Connect</button></form>{repositories.map((repo) => <div className="repo-row" key={repo.id}><GitBranch size={14}/>{repo.fullName}<small>{repo.defaultBranch}</small></div>)}</div></div>}
+        </div> : <div className="auth-card"><div><div className="eyebrow">YOUR LEARNING ACCOUNT</div><h2>Save your progress.</h2><p>Register to enroll in CaseFlow, track challenge progress and connect your GitHub repository.</p></div><form onSubmit={submitAuth}><div className="auth-tabs"><button type="button" className={authMode === 'register' ? 'active' : ''} onClick={() => setAuthMode('register')}>Register</button><button type="button" className={authMode === 'login' ? 'active' : ''} onClick={() => setAuthMode('login')}>Log in</button></div><input type="email" placeholder="you@example.com" value={authEmail} onChange={(event) => setAuthEmail(event.target.value)} required/><input type="password" placeholder="12+ character password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} minLength={12} required/><button className="button button-primary" type="submit">{authMode === 'register' ? 'Create account' : 'Log in'} <ArrowRight size={16}/></button>{authError && <small className="form-error">{authError}</small>}</form></div>}
+      </section>
 
       <section className="paths-section" id="paths">
         <div className="section-heading"><div><div className="eyebrow">YOUR FIRST BUILD</div><h2>Learn through a real product.</h2><p>{learningPath?.description ?? 'Start with a meaningful engineering problem. Finish with software you can explain and demonstrate.'}</p></div><span className="section-count">LEARNING PATH 001</span></div>

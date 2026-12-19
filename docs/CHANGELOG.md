@@ -10,4 +10,9 @@
 - Added TypeORM/PostgreSQL configuration and the first reversible content migration.
 - Added PostgreSQL readiness checks and database-backed learning-path queries.
 - Added the first challenge detail API and web workspace panel.
+- Added secure learner registration, HTTP-only sessions, enrollment and server-authoritative challenge progress.
+- Added persisted challenge resource tabs for requirements, theory, hints and acceptance criteria.
+- Added frontend auth and learner dashboard flows.
+- Added initial GitHub repository connection and idempotent commit-bound submissions.
+- Added automated API integration coverage for the learner/evidence slice.
 

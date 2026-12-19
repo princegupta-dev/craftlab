@@ -23,4 +23,13 @@ export interface ChallengeDetail {
   description: string;
   status: 'draft' | 'published' | 'archived';
   phase: { number: number; title: string };
+  resources: ChallengeResource[];
+}
+
+export type ChallengeResourceType = 'requirements' | 'theory' | 'hint' | 'acceptance_criteria';
+export interface ChallengeResource {
+  type: ChallengeResourceType;
+  title: string;
+  content: string;
+  position: number;
 }

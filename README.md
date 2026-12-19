@@ -55,7 +55,10 @@ The health endpoint is process-level; readiness checks PostgreSQL. Learning-path
 - [x] Database module and first migration
 - [x] Database-backed learning path and challenge APIs
 - [x] First challenge workspace panel
-- [ ] Authentication and enrollment
+- [x] Authentication, enrollment and challenge progress
+- [x] Challenge requirements, theory, hints and acceptance criteria
+- [x] Initial GitHub repository connection and commit-bound submissions
+- [x] Database-backed API integration test suite
 - [ ] GitHub App and trusted evaluation integration
 
 ## Engineering principles

@@ -7,6 +7,16 @@ import { LearningPath } from './learning-paths/learning-path.entity';
 import { LearningPathVersion } from './learning-paths/learning-path-version.entity';
 import { Phase } from './learning-paths/phase.entity';
 import { Challenge } from './learning-paths/challenge.entity';
+import { ChallengeResource } from './learning-paths/challenge-resource.entity';
+import { User } from './auth/user.entity';
+import { Session } from './auth/session.entity';
+import { Enrollment } from './progress/enrollment.entity';
+import { ChallengeProgress } from './progress/challenge-progress.entity';
+import { AuthModule } from './auth/auth.module';
+import { ProgressModule } from './progress/progress.module';
+import { GithubModule } from './github/github.module';
+import { GithubRepository } from './github/github-repository.entity';
+import { Submission } from './github/submission.entity';
 
 @Module({
   imports: [
@@ -16,7 +26,7 @@ import { Challenge } from './learning-paths/challenge.entity';
       useFactory: (config: ConfigService) => ({
         type: 'postgres' as const,
         url: config.getOrThrow<string>('DATABASE_URL'),
-        entities: [LearningPath, LearningPathVersion, Phase, Challenge],
+        entities: [LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource, User, Session, Enrollment, ChallengeProgress, GithubRepository, Submission],
         migrations: ['dist/database/migrations/*.js'],
         synchronize: false,
         migrationsRun: false,
@@ -24,6 +34,9 @@ import { Challenge } from './learning-paths/challenge.entity';
     }),
     HealthModule,
     LearningPathsModule,
+    AuthModule,
+    ProgressModule,
+    GithubModule,
   ],
 })
 export class AppModule {}

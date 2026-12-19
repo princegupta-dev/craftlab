@@ -1,5 +1,6 @@
-import { Column, Entity, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, Unique } from 'typeorm';
 import { Phase } from './phase.entity';
+import { ChallengeResource } from './challenge-resource.entity';
 
 @Entity({ name: 'challenges' })
 @Unique('uq_challenges_phase_slug', ['phase', 'slug'])
@@ -22,4 +23,6 @@ export class Challenge {
   @ManyToOne(() => Phase, (phase) => phase.challenges, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'phase_id' })
   phase!: Phase;
+  @OneToMany(() => ChallengeResource, (resource) => resource.challenge)
+  resources!: ChallengeResource[];
 }
