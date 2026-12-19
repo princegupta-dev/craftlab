@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: craftlab-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: craftlab
+      POSTGRES_USER: craftlab
+      POSTGRES_PASSWORD: craftlab_dev_password
+    ports:
+     - "5433:5432"
+    volumes:
+      - craftlab_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U craftlab -d craftlab"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  craftlab_postgres_data:
