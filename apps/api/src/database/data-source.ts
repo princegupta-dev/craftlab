@@ -1,5 +1,14 @@
 import 'reflect-metadata';
+import { config } from 'dotenv';
+import { resolve } from 'node:path';
 import { DataSource } from 'typeorm';
+
+config({ path: resolve(__dirname, '../../../../.env') });
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error('DATABASE_URL is required. Add it to the repository-root .env before running migrations.');
+}
 import { LearningPath } from '../learning-paths/learning-path.entity';
 import { LearningPathVersion } from '../learning-paths/learning-path-version.entity';
 import { Phase } from '../learning-paths/phase.entity';
@@ -18,7 +27,7 @@ import { CreateGithubSubmissions1710000003000 } from './migrations/1710000003000
 
 export default new DataSource({
   type: 'postgres',
-  url: process.env.DATABASE_URL,
+  url: databaseUrl,
   entities: [LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource, User, Session, Enrollment, ChallengeProgress, GithubRepository, Submission],
   migrations: [CreateLearningContent1710000000000, CreateLearnerAccounts1710000001000, CreateChallengeResources1710000002000, CreateGithubSubmissions1710000003000],
   synchronize: false,

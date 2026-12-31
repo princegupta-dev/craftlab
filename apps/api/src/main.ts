@@ -10,7 +10,7 @@ async function bootstrap(): Promise<void> {
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
 
-  const port = Number(process.env.API_PORT ?? 3000);
+  const port = Number(process.env.PORT ?? process.env.API_PORT ?? 3000);
   await app.listen(port);
   console.log(`CraftLab API listening on http://localhost:${port}/api/v1`);
 }

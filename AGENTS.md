@@ -17,7 +17,7 @@ CraftLab helps developers learn engineering by building complete software produc
 
 ## Verification
 
-From the repository root, run `pnpm typecheck` and `pnpm build`. Add focused tests with each domain capability. Use `pnpm db:up` only when PostgreSQL is required; the current learning-path catalogue is not yet persisted.
+From the repository root, run `pnpm typecheck` and `pnpm build`. Add focused tests with each domain capability. Use `pnpm db:up` for local PostgreSQL, or set the root `.env` `DATABASE_URL` to a Railway PostgreSQL connection string.
 
 ## Documentation
 

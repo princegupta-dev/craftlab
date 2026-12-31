@@ -32,3 +32,14 @@ pnpm build
 
 If host port `5432` is occupied, CraftLab uses host port `5433` and `.env.example` reflects that mapping. Migrations are explicit and use `synchronize: false`.
 
+## Use Railway PostgreSQL locally
+
+Keep `.env` in the repository root. Replace its `DATABASE_URL` with the Railway connection string from the PostgreSQL service's Connect panel. Do not run `pnpm db:up` when using Railway.
+
+```bash
+pnpm db:migrate
+pnpm dev
+```
+
+The API and migration CLI both load the repository-root `.env`, even though pnpm runs the API package from `apps/api`.
+
