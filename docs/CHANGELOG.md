@@ -15,4 +15,8 @@
 - Added frontend auth and learner dashboard flows.
 - Added initial GitHub repository connection and idempotent commit-bound submissions.
 - Added automated API integration coverage for the learner/evidence slice.
+- Added signed GitHub App installation state and callback persistence.
+- Added GitHub installation and webhook delivery metadata tables.
+- Added signed push webhook verification, replay protection, repository ownership checks and exact commit-SHA submission validation.
+- Added submission status tracking and an authenticated submission history endpoint.
 

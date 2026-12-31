@@ -24,11 +24,14 @@ import { Session } from '../auth/session.entity';
 import { Enrollment } from '../progress/enrollment.entity';
 import { ChallengeProgress } from '../progress/challenge-progress.entity';
 import { CreateGithubSubmissions1710000003000 } from './migrations/1710000003000-create-github-submissions';
+import { GithubInstallation } from '../github/github-installation.entity';
+import { GithubWebhookDelivery } from '../github/github-webhook-delivery.entity';
+import { CreateGithubAppMetadata1710000004000 } from './migrations/1710000004000-create-github-app-metadata';
 
 export default new DataSource({
   type: 'postgres',
   url: databaseUrl,
-  entities: [LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource, User, Session, Enrollment, ChallengeProgress, GithubRepository, Submission],
-  migrations: [CreateLearningContent1710000000000, CreateLearnerAccounts1710000001000, CreateChallengeResources1710000002000, CreateGithubSubmissions1710000003000],
+  entities: [LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource, User, Session, Enrollment, ChallengeProgress, GithubRepository, Submission, GithubInstallation, GithubWebhookDelivery],
+  migrations: [CreateLearningContent1710000000000, CreateLearnerAccounts1710000001000, CreateChallengeResources1710000002000, CreateGithubSubmissions1710000003000, CreateGithubAppMetadata1710000004000],
   synchronize: false,
 });

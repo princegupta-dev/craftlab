@@ -1,5 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { createHmac } from 'node:crypto';
 import cookieParser = require('cookie-parser');
 import request = require('supertest');
 import { AppModule } from '../src/app.module';
@@ -12,6 +13,8 @@ describe('CraftLab API integration', () => {
 
   beforeAll(async () => {
     if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required for integration tests');
+    process.env.GITHUB_WEBHOOK_SECRET = 'integration-webhook-secret';
+    process.env.GITHUB_APP_SLUG = 'craftlab-integration';
     const module = await Test.createTestingModule({ imports: [AppModule] }).compile();
     app = module.createNestApplication();
     app.setGlobalPrefix('api/v1');
@@ -51,7 +54,13 @@ describe('CraftLab API integration', () => {
 
   it('deduplicates commit-bound submissions', async () => {
     const repository = await agent.post('/api/v1/github/repositories').send({ fullName: `example/integration-${Date.now()}` }).expect(201);
-    const payload = { repositoryId: repository.body.id, challengeSlug: 'challenge-001-domain-model', commitSha: 'abcdef0123456789abcdef0123456789abcdef01' };
+    const commitSha = 'abcdef0123456789abcdef0123456789abcdef01';
+    const fullName = repository.body.fullName;
+    const [owner, name] = fullName.split('/');
+    const webhookPayload = JSON.stringify({ after: commitSha, repository: { id: Date.now(), full_name: fullName, name, owner: { login: owner }, private: false, default_branch: 'main' } });
+    const signature = `sha256=${createHmac('sha256', 'integration-webhook-secret').update(webhookPayload).digest('hex')}`;
+    await agent.post('/api/v1/github/webhooks').set('Content-Type', 'application/json').set('x-github-event', 'push').set('x-github-delivery', `integration-${Date.now()}`).set('x-hub-signature-256', signature).send(webhookPayload).expect(201);
+    const payload = { repositoryId: repository.body.id, challengeSlug: 'challenge-001-domain-model', commitSha };
     await agent.post('/api/v1/github/submissions').send(payload).expect(201).expect(({ body }) => expect(body.duplicate).toBe(false));
     await agent.post('/api/v1/github/submissions').send(payload).expect(201).expect(({ body }) => expect(body.duplicate).toBe(true));
   });

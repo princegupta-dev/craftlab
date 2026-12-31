@@ -43,3 +43,26 @@ pnpm dev
 
 The API and migration CLI both load the repository-root `.env`, even though pnpm runs the API package from `apps/api`.
 
+## Configure the GitHub App
+
+Create a GitHub App in GitHub Developer Settings with these least-privilege permissions:
+
+- Repository metadata: Read-only
+- Contents: Read-only
+
+Set the App URLs to the deployed domains:
+
+- Setup URL: `https://<api-domain>/api/v1/github/callback`
+- Webhook URL: `https://<api-domain>/api/v1/github/webhooks`
+- Webhook content type: `application/json`
+
+Set these API variables in Railway and redeploy:
+
+```text
+GITHUB_APP_SLUG=<the App slug>
+GITHUB_APP_STATE_SECRET=<long random secret>
+GITHUB_WEBHOOK_SECRET=<the GitHub webhook secret>
+```
+
+After logging in to CraftLab, call `GET /api/v1/github/install-url`, open the returned URL, select the learner's repository, and complete the installation. A push to that repository creates the trusted latest-commit record used by submission creation.
+

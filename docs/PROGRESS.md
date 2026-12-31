@@ -1,6 +1,6 @@
 # Development progress
 
-Last verified: 2026-12-19
+Last verified: 2026-12-31
 
 ## Completed
 
@@ -21,16 +21,21 @@ Last verified: 2026-12-19
 - Frontend registration/login and learner dashboard are implemented.
 - Initial GitHub repository association and commit-bound submission records are implemented.
 - Four database-backed API integration tests are passing.
+- GitHub App installation URLs use a signed, expiring learner state token.
+- GitHub installation callbacks persist the installation-to-learner association.
+- Signed push webhooks have replay protection and persist repository metadata and the latest verified commit SHA.
+- Submissions are immutable by API design, are bound to the exact verified commit SHA, and expose pending/evaluating/passed/failed status.
 - TypeScript declaration for Vite environment variables is present.
 
 ## In progress
 
-- Adding GitHub App authorization, webhook verification and trusted evaluation.
+- Connecting the deployed API to a real GitHub App and adding trusted evaluation execution.
 
 ## Blocked
 
 - Automated evaluation is not available; challenge 001 remains manual and must not be treated as trusted automated progress.
-- GitHub App authorization, signed webhooks and trusted evaluation are not implemented.
+- GitHub App creation/configuration in GitHub is a deployment task; the application cannot create the external App on your behalf.
+- The evaluator has not been implemented; no learner code is executed and `pending` is the only automatic status today.
 
 ## Planned
 

@@ -18,6 +18,8 @@ import { ProgressModule } from './progress/progress.module';
 import { GithubModule } from './github/github.module';
 import { GithubRepository } from './github/github-repository.entity';
 import { Submission } from './github/submission.entity';
+import { GithubInstallation } from './github/github-installation.entity';
+import { GithubWebhookDelivery } from './github/github-webhook-delivery.entity';
 
 @Module({
   imports: [
@@ -27,7 +29,7 @@ import { Submission } from './github/submission.entity';
       useFactory: (config: ConfigService) => ({
         type: 'postgres' as const,
         url: config.getOrThrow<string>('DATABASE_URL'),
-        entities: [LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource, User, Session, Enrollment, ChallengeProgress, GithubRepository, Submission],
+        entities: [LearningPath, LearningPathVersion, Phase, Challenge, ChallengeResource, User, Session, Enrollment, ChallengeProgress, GithubRepository, Submission, GithubInstallation, GithubWebhookDelivery],
         migrations: ['dist/database/migrations/*.js'],
         synchronize: false,
         migrationsRun: false,

@@ -43,7 +43,7 @@ The repository currently includes:
 - Docker Compose local development setup
 - GitHub Actions build and typecheck workflow
 
-Authentication, enrollment, GitHub submissions and trusted automated evaluation are planned next.
+Authentication, enrollment and the GitHub App evidence boundary are implemented. Trusted automated evaluation is still planned; submissions remain `pending` until an evaluator is added.
 
 ## Technology stack
 
