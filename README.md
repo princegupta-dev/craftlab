@@ -1,32 +1,69 @@
 # CraftLab
 
-**Build real software. Understand every decision.**
+**Learn engineering by engineering.**
 
-CraftLab is a project-based engineering learning platform. Learners design, implement, test and deploy complete software products through progressive challenges, with GitHub-backed evidence of their work.
+CraftLab is a project-based engineering learning platform where developers build complete software products through structured, progressive challenges.
 
-## Repository structure
+Learners move from requirements and domain modelling to backend engineering, frontend development, security, testing, deployment and operational readiness.
 
-```text
-apps/
-  api/                 NestJS API
-  web/                 React + Vite learner experience
-packages/
-  contracts/           Shared TypeScript contracts
-infrastructure/
-  docker/              Local infrastructure assets
-docs/
-  product/             Product requirements
-  architecture/        Architecture overview
-  adr/                 Architecture decision records
-.github/workflows/     CI workflows
-```
+## First learning path: CaseFlow
 
-## Prerequisites
-- Node.js 22+
-- pnpm 10+
-- Docker Desktop / Docker Engine
+CaseFlow is a synthetic investigation management platform used to teach real-world software engineering.
+
+It is not affiliated with any government agency and does not use real investigation data.
+
+The curriculum covers:
+
+- Requirements and domain modelling
+- Relational database design
+- NestJS and REST APIs
+- React frontend architecture
+- Authentication and authorization
+- Redis and background jobs
+- Event-driven architecture
+- External API integrations
+- Stream processing
+- Testing, observability and deployment
+- Reliability and system design
+
+## Current status
+
+The repository currently includes:
+
+- React and Vite frontend
+- NestJS modular monolith API
+- PostgreSQL and TypeORM integration
+- Versioned learning-path content
+- Database migrations
+- CaseFlow seeded curriculum
+- Learning-path catalogue API
+- Challenge-detail API
+- PostgreSQL readiness checks
+- Initial challenge workspace UI
+- Docker Compose local development setup
+- GitHub Actions build and typecheck workflow
+
+Authentication, enrollment, GitHub submissions and trusted automated evaluation are planned next.
+
+## Technology stack
+
+- React
+- TypeScript
+- Vite
+- NestJS
+- TypeORM
+- PostgreSQL
+- Docker Compose
+- pnpm
+- GitHub Actions
 
 ## Run locally
+
+Requirements:
+
+- Node.js 22+
+- pnpm 10+
+- Docker
 
 ```bash
 cp .env.example .env
@@ -34,44 +71,3 @@ pnpm install
 pnpm db:up
 pnpm db:migrate
 pnpm dev
-```
-
-- Web: http://localhost:5173
-- API health: http://localhost:3000/api/v1/health
-- API readiness: http://localhost:3000/api/v1/health/ready
-- PostgreSQL: localhost:5433 (database/user: `craftlab`)
-
-The health endpoint is process-level; readiness checks PostgreSQL. Learning-path and challenge content are backed by PostgreSQL through TypeORM migrations.
-
-## Current implementation status
-- [x] Monorepo and workspace skeleton
-- [x] React/Vite landing experience
-- [x] NestJS API health endpoint
-- [x] Local PostgreSQL Docker service definition
-- [x] Shared contracts package
-- [x] Initial product and architecture documentation
-- [x] GitHub Actions CI workflow
-- [x] Learning-path catalogue API and landing-page integration
-- [x] Database module and first migration
-- [x] Database-backed learning path and challenge APIs
-- [x] First challenge workspace panel
-- [x] Authentication, enrollment and challenge progress
-- [x] Challenge requirements, theory, hints and acceptance criteria
-- [x] Initial GitHub repository connection and commit-bound submissions
-- [x] Database-backed API integration test suite
-- [ ] GitHub App and trusted evaluation integration
-
-## Engineering principles
-- Keep the API modular; do not start with microservices.
-- Keep progress server-authoritative.
-- Bind every evaluation to an immutable commit SHA and challenge version.
-- Never run learner-controlled code inside the API process or with production secrets.
-- Add automated tests with each domain capability.
-
-## License
-To be decided before public launch.
-
-## First learning content
-The first CaseFlow challenge is in `content/caseflow/phase-01/challenge-001-domain-model.md`. It asks learners to produce a domain model and ERD before implementation. It is intentionally marked as a draft and manually reviewed until the evaluator pipeline is built.
-
-See `docs/PROGRESS.md`, `docs/BACKLOG.md` and `docs/RUNBOOK.md` for verified status, priorities and local verification commands.
